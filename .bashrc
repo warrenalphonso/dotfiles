@@ -151,6 +151,17 @@ VSCODE_BIN="$HOME/Applications/Visual Studio Code.app/Contents/Resources/app/bin
 unset VSCODE_BIN
 
 ###############################################################################
+# Rex: a brand-new tab (only one pane in it) starts in $HOME instead of
+# inheriting the previous pane's directory. Splits keep the inherited one.
+if [[ $- == *i* && -n "$REX_BLOCK" && "$PWD" != "$HOME" ]] && command -v rex >/dev/null && command -v jq >/dev/null; then
+    __rex_panes=$(rex block ls -s "$REX_BLOCK" --json 2>/dev/null | jq -r --arg b "$REX_BLOCK" \
+        '(.blocks[] | select(.block_id==$b) | .window_id) as $w
+         | [.blocks[] | select(.window_id==$w and .placement=="placed")] | length' 2>/dev/null)
+    [[ "$__rex_panes" == 1 ]] && cd ~
+    unset __rex_panes
+fi
+
+###############################################################################
 # Clean up
 
 unset machine
